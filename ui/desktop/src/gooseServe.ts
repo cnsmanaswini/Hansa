@@ -97,7 +97,7 @@ export const findGooseBinaryPath = (options: FindGooseBinaryOptions = {}): strin
   }
 
   throw new Error(
-    `Goose binary not found in any of the possible paths: ${possiblePaths.join(', ')}`
+    `Hansa backend (goose binary) not found in any of the possible paths: ${possiblePaths.join(', ')}`
   );
 };
 

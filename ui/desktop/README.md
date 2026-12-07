@@ -1,6 +1,6 @@
-# goose Desktop App
+# Hansa Desktop App
 
-Native desktop app for goose built with [Electron](https://www.electronjs.org/) and [ReactJS](https://react.dev/). 
+Native desktop app for BharatGen Hansa (a distribution of goose) built with [Electron](https://www.electronjs.org/) and [ReactJS](https://react.dev/). 
 
 # Building and running
 goose uses [Hermit](https://github.com/cashapp/hermit) to manage dependencies, so you will need to have it installed and activated.

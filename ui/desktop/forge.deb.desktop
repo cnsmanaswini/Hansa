@@ -1,5 +1,6 @@
 [Desktop Entry]
-Name=Goose
+Name=Hansa
+GenericName=BharatGen Hansa
 Exec=/usr/lib/goose/Goose %U
 Icon=/usr/share/pixmaps/goose.png
 Terminal=false

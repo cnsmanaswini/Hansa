@@ -3,7 +3,7 @@
   "productName": "Goose",
   "desktopName": "Goose.desktop",
   "version": "1.62.0",
-  "description": "Goose App",
+  "description": "BharatGen Hansa",
   "engines": {
     "node": "^24.22.3",
     "pnpm": ">=10.30.0"

@@ -34,6 +34,7 @@ import { getLoginShellPath } from './loginShellPath';
 import { GooseServeLeaseRegistry, type GooseServeLease } from './gooseServeLeaseRegistry';
 import { normalizeAcpHttpBaseUrl } from './acp/url';
 import { expandTilde, sanitizeGoosePathRoot } from './utils/pathUtils';
+import { BRAND } from './branding/brand';
 import log from './utils/logger';
 import { ensureWinShims } from './utils/winShims';
 import { addRecentDir, loadRecentDirs } from './utils/recentDirs';
@@ -108,11 +109,11 @@ const MENU_TRANSLATIONS_ZH_CN: Record<string, string> = {
   'New Chat Window': '新建聊天窗口',
   'Open Directory...': '打开目录…',
   'Recent Directories': '最近的目录',
-  'Focus Goose Window': '聚焦 Goose 窗口',
+  'Focus Hansa Window': '聚焦 Hansa 窗口',
   'Quick Launcher': '快速启动器',
   'Always on Top': '窗口置顶',
   'Toggle Navigation': '切换导航',
-  'About Goose': '关于 Goose',
+  'About Hansa': '关于 Hansa',
   // Electron's default role-based labels we want to translate as well.
   // (The menu role itself still provides the correct behaviour; only the
   // display string is overridden.)
@@ -138,7 +139,7 @@ const MENU_TRANSLATIONS_ZH_CN: Record<string, string> = {
   'Bring All to Front': '全部置于最前',
   'Emoji & Symbols': '表情符号',
   'Start Dictation…': '开始听写…',
-  'Hide Goose': '隐藏 Goose',
+  'Hide Hansa': '隐藏 Hansa',
   'Hide Others': '隐藏其他',
   'Show All': '全部显示',
   Services: '服务',
@@ -179,6 +180,15 @@ function translateMenuLabels(items: MenuItem[]): void {
     }
   }
 }
+
+// Show the Hansa name in OS menus, notifications and the About panel. The
+// package productName (and with it the bundle name and default data folder)
+// is still the upstream one, so pin the data paths before renaming to keep
+// existing settings, sessions and logs where they are.
+app.setPath('userData', app.getPath('userData'));
+app.setPath('sessionData', app.getPath('sessionData'));
+const PACKAGED_APP_NAME = app.getName();
+app.setName(BRAND.appName);
 
 // Settings management
 const SETTINGS_FILE = path.join(app.getPath('userData'), 'settings.json');
@@ -720,8 +730,10 @@ app.on('open-url', async (_event, url) => {
 app.on('will-finish-launching', () => {
   if (process.platform === 'darwin') {
     app.setAboutPanelOptions({
-      applicationName: 'Goose',
+      applicationName: BRAND.productName,
       applicationVersion: app.getVersion(),
+      copyright: BRAND.upstreamAttribution,
+      credits: BRAND.description,
     });
   }
 });
@@ -775,7 +787,7 @@ async function handleFileOpen(filePath: string) {
 
     // Show user-friendly error notification
     new Notification({
-      title: 'Goose',
+      title: BRAND.appName,
       body: `Could not open directory: ${path.basename(filePath)}`,
     }).show();
   }
@@ -1189,7 +1201,7 @@ const createChat = async (
       log.error('goose serve failed to start', error);
       dialog.showMessageBoxSync({
         type: 'error',
-        title: 'Goose Failed to Start',
+        title: `${BRAND.appName} Failed to Start`,
         message: 'The backend server failed to start.',
         detail: [
           'Backend: goose serve',
@@ -2531,7 +2543,9 @@ async function appMain() {
 
   const shortcuts = getKeyboardShortcuts(settings);
 
-  const appMenu = menu?.items.find((item) => item.label === 'Goose');
+  const appMenu = menu?.items.find((item) =>
+    [BRAND.appName, PACKAGED_APP_NAME].includes(item.label)
+  );
   if (appMenu?.submenu) {
     appMenu.submenu.insert(1, new MenuItem({ type: 'separator' }));
     if (shortcuts.settings) {
@@ -2659,7 +2673,7 @@ async function appMain() {
     if (shortcuts.focusWindow) {
       fileMenu.submenu.append(
         new MenuItem({
-          label: menuT('Focus Goose Window'),
+          label: menuT('Focus Hansa Window'),
           accelerator: shortcuts.focusWindow,
           click() {
             focusWindow();
@@ -2766,19 +2780,23 @@ async function appMain() {
         helpMenu.submenu.append(new MenuItem({ type: 'separator' }));
       }
 
-      // Create the About Goose menu item with a submenu
       const aboutGooseMenuItem = new MenuItem({
-        label: menuT('About Goose'),
+        label: menuT('About Hansa'),
         submenu: Menu.buildFromTemplate([]), // Start with an empty submenu for About
       });
 
-      // Add the Version menu item (display only) to the About Goose submenu
       if (aboutGooseMenuItem.submenu) {
+        aboutGooseMenuItem.submenu.append(
+          new MenuItem({ label: BRAND.productName, enabled: false })
+        );
         aboutGooseMenuItem.submenu.append(
           new MenuItem({
             label: `Version ${version || app.getVersion()}`,
             enabled: false,
           })
+        );
+        aboutGooseMenuItem.submenu.append(
+          new MenuItem({ label: BRAND.upstreamAttribution, enabled: false })
         );
       }
 
@@ -3085,7 +3103,7 @@ app.whenReady().then(async () => {
   try {
     await appMain();
   } catch (error) {
-    dialog.showErrorBox('Goose Error', `Failed to create main window: ${error}`);
+    dialog.showErrorBox(`${BRAND.appName} Error`, `Failed to create main window: ${error}`);
     app.quit();
   }
 });
