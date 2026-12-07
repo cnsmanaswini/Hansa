@@ -24,6 +24,8 @@ concurrency:
 
 jobs:
   build-acp:
+    # Hansa fork: never run upstream release/publish jobs outside aaif-goose/goose.
+    if: github.repository == 'aaif-goose/goose'
     uses: ./.github/workflows/build-acp.yml
 
   release-acp:
@@ -67,6 +69,8 @@ jobs:
   # 1) Bundle CLI and Desktop (Linux)
   # ------------------------------------
   build-cli-linux:
+    # Hansa fork: never run upstream release/publish jobs outside aaif-goose/goose.
+    if: github.repository == 'aaif-goose/goose'
     uses: ./.github/workflows/build-cli-linux.yml
     with:
       package_desktop: true
@@ -75,6 +79,8 @@ jobs:
   # 2) Upload Install CLI Script
   # ------------------------------------
   install-script:
+    # Hansa fork: never run upstream release/publish jobs outside aaif-goose/goose.
+    if: github.repository == 'aaif-goose/goose'
     name: Upload Install Script
     runs-on: ubuntu-latest
     steps:
@@ -88,6 +94,8 @@ jobs:
   # 3) Bundle CLI and Desktop (macOS ARM64)
   # ------------------------------------------------------------
   bundle-macos-arm64:
+    # Hansa fork: never run upstream release/publish jobs outside aaif-goose/goose.
+    if: github.repository == 'aaif-goose/goose'
     uses: ./.github/workflows/bundle-macos.yml
     permissions:
       contents: read
@@ -103,6 +111,8 @@ jobs:
   # 4) Bundle CLI and Desktop (macOS x64)
   # ------------------------------------------------------------
   bundle-macos-x64:
+    # Hansa fork: never run upstream release/publish jobs outside aaif-goose/goose.
+    if: github.repository == 'aaif-goose/goose'
     uses: ./.github/workflows/bundle-macos.yml
     permissions:
       contents: read
@@ -118,6 +128,8 @@ jobs:
   # 5) Bundle CLI and Desktop (Windows)
   # ------------------------------------------------------------
   bundle-windows:
+    # Hansa fork: never run upstream release/publish jobs outside aaif-goose/goose.
+    if: github.repository == 'aaif-goose/goose'
     uses: ./.github/workflows/bundle-windows.yml
     permissions:
       id-token: write
@@ -130,6 +142,8 @@ jobs:
     secrets: inherit
 
   bundle-windows-cuda:
+    # Hansa fork: never run upstream release/publish jobs outside aaif-goose/goose.
+    if: github.repository == 'aaif-goose/goose'
     uses: ./.github/workflows/bundle-windows.yml
     permissions:
       id-token: write

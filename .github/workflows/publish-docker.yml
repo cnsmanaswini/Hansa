@@ -20,6 +20,8 @@ permissions:
 
 jobs:
   docker:
+    # Hansa fork: never run upstream release/publish jobs outside aaif-goose/goose.
+    if: github.repository == 'aaif-goose/goose'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
