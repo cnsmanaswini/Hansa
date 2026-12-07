@@ -1,4 +1,4 @@
-import { Goose, Rain } from './icons/Goose';
+import { HansaMark } from '../branding/HansaMark';
 import { cn } from '../utils';
 
 interface GooseLogoProps {
@@ -12,38 +12,17 @@ export default function GooseLogo({
   size = 'default',
   hover = true,
 }: GooseLogoProps) {
-  const sizes = {
-    default: {
-      frame: 'w-16 h-16',
-      rain: 'w-[275px] h-[275px]',
-      goose: 'w-16 h-16',
-    },
-    small: {
-      frame: 'w-8 h-8',
-      rain: 'w-[150px] h-[150px]',
-      goose: 'w-8 h-8',
-    },
-  } as const;
-
-  const currentSize = sizes[size];
+  const frame = size === 'small' ? 'w-8 h-8' : 'w-16 h-16';
 
   return (
-    <div
-      className={cn(
-        className,
-        currentSize.frame,
-        'relative overflow-hidden',
-        hover && 'group/with-hover'
-      )}
-    >
-      <Rain
+    <div className={cn(className, frame, 'relative')}>
+      <HansaMark
         className={cn(
-          currentSize.rain,
-          'absolute left-0 bottom-0 transition-all duration-300 z-1',
-          hover && 'opacity-0 group-hover/with-hover:opacity-100'
+          frame,
+          'absolute left-0 bottom-0',
+          hover && 'transition-transform duration-300 hover:scale-105'
         )}
       />
-      <Goose className={cn(currentSize.goose, 'absolute left-0 bottom-0 z-2')} />
     </div>
   );
 }

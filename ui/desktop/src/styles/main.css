@@ -170,6 +170,8 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --shadow-default: var(--shadow-default);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-secondary: var(--brand-secondary);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -179,6 +181,10 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
+  /* Hansa brand colours (placeholders; see src/branding/brand.ts) */
+  --brand-primary: #f37021;
+  --brand-secondary: #14213d;
+
   /* Legacy aliases (used by toast and katex styles in this file) */
   --text-inverse: var(--color-white);
   --text-danger: var(--color-red-200);
@@ -206,6 +212,10 @@
 }
 
 .dark {
+  /* Hansa brand colours, lifted for contrast on dark surfaces */
+  --brand-primary: #ff8a3d;
+  --brand-secondary: #1f2f52;
+
   /* Legacy aliases */
   --text-inverse: var(--color-black);
   --text-danger: var(--color-red-100);
