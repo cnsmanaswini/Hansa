@@ -165,15 +165,15 @@ pub fn configure_telemetry_consent_dialog() -> anyhow::Result<bool> {
     let config = Config::global();
 
     println!();
-    println!("{}", style("Help improve goose").bold());
+    println!("{}", style("Help improve Hansa").bold());
     println!();
     println!(
         "{}",
-        style("Would you like to help improve goose by sharing anonymous usage data?").dim()
+        style("Would you like to help improve Hansa by sharing anonymous usage data?").dim()
     );
     println!(
         "{}",
-        style("This helps us understand how goose is used and identify areas for improvement.")
+        style("This helps us understand how Hansa is used and identify areas for improvement.")
             .dim()
     );
     println!();
@@ -182,7 +182,7 @@ pub fn configure_telemetry_consent_dialog() -> anyhow::Result<bool> {
         "{}",
         style("  • Operating system, version, and architecture").dim()
     );
-    println!("{}", style("  • goose version and install method").dim());
+    println!("{}", style("  • Hansa version and install method").dim());
     println!("{}", style("  • Provider and model used").dim());
     println!(
         "{}",
@@ -224,7 +224,10 @@ pub fn configure_telemetry_consent_dialog() -> anyhow::Result<bool> {
 
 async fn handle_first_time_setup(config: &Config) -> anyhow::Result<()> {
     println!();
-    println!("{}", style("Welcome to goose! Let's get you set up.").dim());
+    println!(
+        "{}",
+        style("Welcome to BharatGen Hansa! Let's get you set up.").dim()
+    );
     println!(
         "{}",
         style("  you can rerun this command later to update your configuration").dim()
@@ -297,7 +300,7 @@ fn configure_first_time_goose_mode(
     println!();
     cliclack::intro(style(" goose-mode ").on_cyan().black())?;
     let _ = cliclack::log::info(
-        "goose mode controls whether goose uses tools freely or asks for your approval first.\n\
+        "goose mode controls whether Hansa uses tools freely or asks for your approval first.\n\
          Auto is the default. You can change it later in 'goose configure' > goose settings.",
     );
     let mode = select()?;
@@ -322,7 +325,7 @@ async fn handle_manual_provider_setup(config: &Config) {
         Ok(false) => {
             let _ = config.clear();
             println!(
-                "\n  {}: We did not save your config, inspect your credentials\n   and run '{}' again to ensure goose can connect",
+                "\n  {}: We did not save your config, inspect your credentials\n   and run '{}' again to ensure Hansa can connect",
                 style("Warning").yellow().italic(),
                 style("goose configure").cyan()
             );
@@ -373,7 +376,7 @@ fn print_manual_config_error(e: &anyhow::Error) {
         }
         _ => {
             println!(
-                "\n  {} {} \n  We did not save your config, inspect your credentials\n   and run '{}' again to ensure goose can connect",
+                "\n  {} {} \n  We did not save your config, inspect your credentials\n   and run '{}' again to ensure Hansa can connect",
                 style("Error").red().italic(),
                 e,
                 style("goose configure").cyan()
@@ -1494,7 +1497,7 @@ pub async fn configure_settings_dialog() -> anyhow::Result<()> {
         .item(
             "recipe",
             "goose recipe github repo",
-            "goose will pull recipes from this repo if not found locally.",
+            "Hansa will pull recipes from this repo if not found locally.",
         )
         .interact()?;
 
@@ -1967,7 +1970,7 @@ pub fn configure_max_turns_dialog() -> anyhow::Result<()> {
     config.set_param("GOOSE_MAX_TURNS", max_turns)?;
 
     cliclack::outro(format!(
-        "Set maximum turns to {} - goose will ask for input after {} consecutive actions",
+        "Set maximum turns to {} - Hansa will ask for input after {} consecutive actions",
         max_turns, max_turns
     ))?;
 

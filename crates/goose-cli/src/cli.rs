@@ -76,7 +76,14 @@ impl From<ServePlatform> for GoosePlatform {
 }
 
 #[derive(Parser)]
-#[command(name = "goose", author, version, display_name = "", about, long_about = None)]
+#[command(
+    name = "goose",
+    author,
+    version,
+    display_name = "",
+    about = "BharatGen Hansa: a general-purpose AI agent (CLI command: goose)",
+    long_about = None
+)]
 pub struct Cli {
     #[command(subcommand)]
     command: Option<Command>,
