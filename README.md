@@ -5,6 +5,46 @@
 > settings, `~/.config/goose`, crate names) are unchanged for compatibility. Branding
 > assets live in [`ui/desktop/src/branding/`](ui/desktop/src/branding/README.md).
 
+## Download BharatGen Hansa
+
+[![Latest release](https://img.shields.io/github/v/release/cnsmanaswini/Hansa?label=latest%20version)](https://github.com/cnsmanaswini/Hansa/releases/latest)
+
+**All downloads:** https://github.com/cnsmanaswini/Hansa/releases/latest. The page always shows the newest version and its release notes.
+
+| Platform | File | Direct link (latest version) |
+|---|---|---|
+| Windows 10/11 x64, installer | `Hansa-windows-x64-setup.exe` | [Download](https://github.com/cnsmanaswini/Hansa/releases/latest/download/Hansa-windows-x64-setup.exe) |
+| Windows 10/11 x64, portable (no install) | `Hansa-windows-x64-portable.zip` | [Download](https://github.com/cnsmanaswini/Hansa/releases/latest/download/Hansa-windows-x64-portable.zip) |
+| Linux x64, any distribution | `Hansa-linux-x86_64.AppImage` | [Download](https://github.com/cnsmanaswini/Hansa/releases/latest/download/Hansa-linux-x86_64.AppImage) |
+| Linux x64, Debian/Ubuntu | `Hansa-linux-amd64.deb` | [Download](https://github.com/cnsmanaswini/Hansa/releases/latest/download/Hansa-linux-amd64.deb) |
+
+No developer tools are needed.
+
+### Windows
+
+- **Installer:** run `Hansa-windows-x64-setup.exe` and follow the steps. It installs for your user only (no administrator rights needed) and adds a **Hansa** Start-menu shortcut. Uninstall it from *Settings > Apps > BharatGen Hansa*.
+- **Portable:** unzip `Hansa-windows-x64-portable.zip` anywhere, open the `Hansa` folder and double-click **`Hansa.cmd`**.
+- The builds are not code-signed yet, so Windows SmartScreen may warn you. Choose **More info > Run anyway**.
+
+### Linux
+
+- **AppImage (any distribution):**
+  ```bash
+  chmod +x Hansa-linux-x86_64.AppImage
+  ./Hansa-linux-x86_64.AppImage
+  ```
+  Some distributions need FUSE 2 for AppImages (for example `sudo apt install libfuse2t64` on Ubuntu 24.04).
+- **Debian/Ubuntu:**
+  ```bash
+  sudo apt install ./Hansa-linux-amd64.deb
+  ```
+  Then start **Hansa** from your applications menu. Remove it with `sudo apt remove hansa`.
+
+### Notes
+
+- Hansa does not update itself. To upgrade, download the latest version from the link above.
+- Hansa currently keeps its settings in the same place as goose (`~/.config/goose`, plus the desktop app data folder named `Goose`). If goose is also installed, both apps share providers and sessions.
+
 <div align="center">
 
 # Open Intelligence Kit (oi-kit) and goose

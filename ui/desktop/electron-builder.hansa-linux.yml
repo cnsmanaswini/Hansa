@@ -1,0 +1,40 @@
+# Hansa Linux packages (AppImage and .deb), built from the directory that
+# electron-forge packaged (out/Goose-linux-x64), the same way
+# electron-builder.nsis.yml wraps the Windows build. electron-builder never
+# repacks or rebuilds the app here.
+#
+# The package name and app ID are Hansa-specific so installing Hansa never
+# replaces an installed upstream goose package (whose deb package is `goose`).
+# The executable inside the app directory keeps its internal name until Stage 2.
+appId: in.bharatgen.hansa
+productName: Hansa
+executableName: Goose
+directories:
+  output: out/make/hansa-linux
+publish: null
+# Package metadata, injected here so package.json stays unchanged.
+extraMetadata:
+  author:
+    name: BharatGen
+  homepage: https://github.com/cnsmanaswini/Hansa
+linux:
+  target:
+    - AppImage
+    - deb
+  icon: src/images/icon.png
+  category: Development
+  maintainer: BharatGen
+  vendor: BharatGen
+  synopsis: BharatGen Hansa
+  description: Hansa, a general-purpose AI agent by BharatGen. Built on the open-source goose project (Apache License 2.0).
+  # No version in the file name, so .../releases/latest/download/<name> stays a permanent link.
+  artifactName: Hansa-linux-${arch}.${ext}
+  desktop:
+    entry:
+      Name: Hansa
+      GenericName: BharatGen Hansa
+      Comment: BharatGen Hansa AI agent
+      Categories: Development;
+      MimeType: x-scheme-handler/goose;
+deb:
+  packageName: hansa

@@ -1,0 +1,205 @@
+# BharatGen Hansa desktop packages for Windows and Linux.
+#
+# - Run manually (Actions > Hansa Release > Run workflow) to build every
+#   package and upload them as workflow artifacts for testing. Nothing is
+#   published.
+# - Push a version tag (e.g. v1.0.0) to also attach the packages to a DRAFT
+#   GitHub Release in this repository. Review it, then publish it by hand;
+#   only then does it appear at /releases/latest.
+#
+# Every job is pinned to cnsmanaswini/Hansa and only ever publishes there.
+name: Hansa Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hansa-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 24.22.3
+  PNPM_VERSION: 10.30.3
+
+jobs:
+  windows:
+    name: Windows x64 (installer + portable zip)
+    if: github.repository == 'cnsmanaswini/Hansa'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install pnpm
+        run: npm install -g pnpm@${{ env.PNPM_VERSION }}
+
+      - name: Stamp version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          bash scripts/set-cargo-version.sh "$VERSION"
+          (cd ui/desktop && npm pkg set "version=${VERSION}")
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
+        with:
+          key: hansa-windows-x64
+
+      - name: Force GitHub HTTPS for npm git dependencies
+        shell: bash
+        run: |
+          git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git config --global url."https://github.com/".insteadOf "git+ssh://git@github.com/"
+
+      - name: Build portable app (backend + Electron)
+        shell: pwsh
+        run: ./ui/desktop/scripts/build-windows-portable.ps1
+
+      - name: Build installer
+        shell: pwsh
+        working-directory: ui/desktop
+        run: |
+          pnpm exec electron-builder --win --x64 --config electron-builder.hansa-nsis.yml --publish never --prepackaged out/Goose-win32-x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build portable zip
+        shell: pwsh
+        working-directory: ui/desktop
+        run: |
+          $stage = 'out/make/hansa-portable/Hansa'
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item -Recurse -Force out/Goose-win32-x64/* $stage
+          Compress-Archive -Path $stage -DestinationPath out/make/hansa-portable/Hansa-windows-x64-portable.zip -Force
+
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: hansa-windows-x64
+          path: |
+            ui/desktop/out/make/hansa-nsis/Hansa-windows-x64-setup.exe
+            ui/desktop/out/make/hansa-portable/Hansa-windows-x64-portable.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux x64 (AppImage + deb)
+    if: github.repository == 'cnsmanaswini/Hansa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Stamp version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          bash scripts/set-cargo-version.sh "$VERSION"
+          source ./bin/activate-hermit
+          (cd ui/desktop && npm pkg set "version=${VERSION}")
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential pkg-config libssl-dev libdbus-1-dev libxcb1-dev \
+            libnss3-dev libatk-bridge2.0-dev libdrm2 libxcomposite1 libxdamage1 \
+            libxrandr2 libgbm1 libxss1 libasound2t64 fakeroot dpkg-dev protobuf-compiler
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
+        with:
+          key: hansa-linux-x64
+
+      - name: Build backend
+        run: |
+          source ./bin/activate-hermit
+          cargo build --release -p goose-cli --bin goose
+          mkdir -p ui/desktop/src/bin
+          rm -f ui/desktop/src/bin/goose
+          cp target/release/goose ui/desktop/src/bin/goose
+
+      - name: Package Electron app
+        env:
+          ELECTRON_ARCH: x64
+        run: |
+          source ./bin/activate-hermit
+          cd ui/desktop
+          pnpm install --frozen-lockfile
+          pnpm run package --platform=linux --arch=x64
+
+      - name: Build AppImage and deb
+        run: |
+          source ./bin/activate-hermit
+          cd ui/desktop
+          pnpm exec electron-builder --linux --x64 --config electron-builder.hansa-linux.yml --publish never --prepackaged out/Goose-linux-x64
+          ls -lh out/make/hansa-linux
+
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: hansa-linux-x64
+          path: |
+            ui/desktop/out/make/hansa-linux/Hansa-linux-x86_64.AppImage
+            ui/desktop/out/make/hansa-linux/Hansa-linux-amd64.deb
+          if-no-files-found: error
+
+  draft-release:
+    name: Draft GitHub Release
+    if: github.repository == 'cnsmanaswini/Hansa' && startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create or update draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -lh dist
+          cat > notes.md <<EOF
+          BharatGen Hansa ${TAG}
+
+          | Platform | Download |
+          |---|---|
+          | Windows x64 installer | Hansa-windows-x64-setup.exe |
+          | Windows x64 portable | Hansa-windows-x64-portable.zip |
+          | Linux x64 AppImage | Hansa-linux-x86_64.AppImage |
+          | Linux x64 Debian/Ubuntu | Hansa-linux-amd64.deb |
+
+          Installation instructions: https://github.com/${GITHUB_REPOSITORY}#download-bharatgen-hansa
+          EOF
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/* --draft --verify-tag \
+              --title "BharatGen Hansa ${TAG}" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
+          fi

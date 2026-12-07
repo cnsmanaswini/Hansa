@@ -1,0 +1,34 @@
+# Hansa Windows installer. Same approach as electron-builder.nsis.yml: wraps the
+# directory electron-forge packaged (out/Goose-win32-x64) and never repacks or
+# signs the app.
+#
+# The app ID, product name and install folder are Hansa-specific, so installing
+# Hansa never replaces or uninstalls an existing upstream goose installation
+# (which uses appId com.electron.goose). The executable inside keeps its
+# internal name until Stage 2.
+appId: in.bharatgen.hansa
+productName: Hansa
+executableName: Goose
+extraMetadata:
+  author:
+    name: BharatGen
+directories:
+  output: out/make/hansa-nsis
+publish: null
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: src/images/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  include: electron-builder.nsis.nsh
+  shortcutName: Hansa
+  uninstallDisplayName: BharatGen Hansa
+  # No version in the file name, so .../releases/latest/download/<name> stays a permanent link.
+  artifactName: Hansa-windows-x64-setup.${ext}
+  differentialPackage: false
+  packElevateHelper: false
