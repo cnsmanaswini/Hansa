@@ -3,12 +3,13 @@
 # electron-builder.nsis.yml wraps the Windows build. electron-builder never
 # repacks or rebuilds the app here.
 #
-# The package name and app ID are Hansa-specific so installing Hansa never
-# replaces an installed upstream goose package (whose deb package is `goose`).
-# The executable inside the app directory keeps its internal name until Stage 2.
+# The package name, app ID and executable are Hansa-specific so installing Hansa
+# never replaces files of an installed upstream goose package, which owns
+# /usr/bin/Goose, Goose.desktop and the Goose icon. hansa-release.yml renames the
+# packaged executable from Goose to hansa before running electron-builder.
 appId: in.bharatgen.hansa
 productName: Hansa
-executableName: Goose
+executableName: hansa
 directories:
   output: out/make/hansa-linux
 publish: null

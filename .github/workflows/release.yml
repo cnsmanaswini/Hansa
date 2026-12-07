@@ -5,8 +5,9 @@ on:
       - "documentation/**"
     branches:
       - "release/*"
-    tags:
-      - "v1.*"
+    # Hansa fork: no tag trigger. Hansa v* tags belong to hansa-release.yml; a "Release" run here,
+    # even with every job skipped, would start the workflow_run jobs that follow it (npm publish,
+    # release notes, docs deploy).
 
 name: Release
 

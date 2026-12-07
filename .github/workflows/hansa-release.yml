@@ -1,8 +1,9 @@
 # BharatGen Hansa desktop packages for Windows and Linux.
 #
-# - Run manually (Actions > Hansa Release > Run workflow) to build every
-#   package and upload them as workflow artifacts for testing. Nothing is
-#   published.
+# - Pushing the hansa/whitelabel-stage-1 branch, or running it manually
+#   (Actions > Hansa Release > Run workflow; GitHub only offers that button once
+#   this file is on the default branch), builds every package and uploads them
+#   as workflow artifacts for testing. Nothing is published.
 # - Push a version tag (e.g. v1.0.0) to also attach the packages to a DRAFT
 #   GitHub Release in this repository. Review it, then publish it by hand;
 #   only then does it appear at /releases/latest.
@@ -13,6 +14,8 @@ name: Hansa Release
 on:
   workflow_dispatch:
   push:
+    branches:
+      - hansa/whitelabel-stage-1
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
 
@@ -153,6 +156,11 @@ jobs:
         run: |
           source ./bin/activate-hermit
           cd ui/desktop
+          # The deb installs this folder as /opt/Hansa, so it must be readable by every user.
+          chmod -R u+rwX,go+rX,go-w out/Goose-linux-x64
+          # A Hansa-specific executable keeps /usr/bin, the .desktop file, the icon and the AppArmor
+          # profile apart from an installed goose package, which owns the "Goose" names.
+          mv out/Goose-linux-x64/Goose out/Goose-linux-x64/hansa
           pnpm exec electron-builder --linux --x64 --config electron-builder.hansa-linux.yml --publish never --prepackaged out/Goose-linux-x64
           ls -lh out/make/hansa-linux
 
