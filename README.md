@@ -1,3 +1,10 @@
+> **BharatGen Hansa** is a general-purpose AI agent developed by BharatGen. It is a
+> distribution of the open-source goose project described below, used under the
+> Apache License 2.0 (see [LICENSE](LICENSE)). The desktop app and agent present
+> themselves as Hansa; internal identifiers (the `goose` CLI command, `GOOSE_*`
+> settings, `~/.config/goose`, crate names) are unchanged for compatibility. Branding
+> assets live in [`ui/desktop/src/branding/`](ui/desktop/src/branding/README.md).
+
 <div align="center">
 
 # Open Intelligence Kit (oi-kit) and goose
